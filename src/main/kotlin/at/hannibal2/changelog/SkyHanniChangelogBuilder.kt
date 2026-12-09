@@ -408,6 +408,12 @@ object SkyHanniChangelogBuilder {
         type: TextOutputType,
         displaySplits: Boolean,
     ): List<String> {
+//        if (type == TextOutputType.DISCORD_PUBLIC) {
+//            return listOf("intentioinally skipped here")
+//        }
+        if (type == TextOutputType.DISCORD_INTERNAL) {
+            return listOf("intentioinally skipped here")
+        }
         val list = mutableListOf<String>()
         val showWhereToSplit = displaySplits && type != TextOutputType.GITHUB
         val startDiff = if (type == TextOutputType.DISCORD_PUBLIC) START_DIFF else null
@@ -455,15 +461,16 @@ object SkyHanniChangelogBuilder {
                 list.add(Utils.LIST_SPLIT_TEXT)
             }
 
-            val releaseLink = "$GITHUB_URL/releases/tag/${version.asTag}"
+            val asTag = version.asTag
+            val releaseLink = "$GITHUB_URL/releases/tag/$asTag"
             list.add("For more details, see the [full changelog](<$releaseLink>)")
             list.add("Downloads:")
-            val fabric2612Link =
-                "$GITHUB_URL/releases/download/${version.asTag}/SkyHanni-${version.asTag}-mc26.1.jar"
-            list.add("- [Fabric 26.1.2]($fabric2612Link)")
             val fabric262Link =
-                "$GITHUB_URL/releases/download/${version.asTag}/SkyHanni-${version.asTag}-mc26.2.jar"
+                "$GITHUB_URL/releases/download/$asTag/SkyHanni-$asTag-mc26.2.jar"
             list.add("- [Fabric 26.2]($fabric262Link)")
+            val fabric263Link =
+                "$GITHUB_URL/releases/download/$asTag/SkyHanni-$asTag-mc26.3.jar"
+            list.add("- [Fabric 26.3]($fabric263Link)")
         }
 
         return list
@@ -529,7 +536,7 @@ class PullRequestNameError(val message: String)
 
 fun main() {
     // stable, beta, bugfix
-    var version = ModVersion(9, 2, 0)
+    var version = ModVersion(9, 8, 0)
 
     /**
      * If you want to generate a changelog for a specific previous version,
@@ -541,8 +548,8 @@ fun main() {
      *
      * Does not work with legacy versions (0.x)
      */
-    val specificPreviousVersion: ModVersion? = null
-//    val specificPreviousVersion: ModVersion? = ModVersion(4, 3, 0)
+//    val specificPreviousVersion: ModVersion? = null
+    val specificPreviousVersion: ModVersion? = ModVersion(9, 8, 0)
 
     var whatToFetch = WhatToFetch.ALREADY_MERGED
 
