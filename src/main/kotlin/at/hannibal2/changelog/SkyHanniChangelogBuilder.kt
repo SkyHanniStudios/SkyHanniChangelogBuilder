@@ -12,6 +12,9 @@ object SkyHanniChangelogBuilder {
     private const val GITHUB_API_URL = "https://api.github.com/repos/SkyHanniStudios/SkyHanni"
     private const val GITHUB_URL = "https://github.com/SkyHanniStudios/SkyHanni"
     private const val MODRINTH_URL = "https://modrinth.com/mod/skyhanni"
+
+    /** Linked in the preview, and suggested by the Discord bot when Modrinth is unreachable. */
+    val defaultMinecraftVersions = listOf("26.2", "26.3")
     private val gson by lazy { GsonBuilder().setPrettyPrinting().create() }
 
     private val categoryPattern = "## Changelog (?<category>.+)".toPattern()
@@ -179,7 +182,13 @@ object SkyHanniChangelogBuilder {
         return ChangesResult(allChanges, previousText, summaryText)
     }
 
-    fun generateChangelog(whatToFetch: WhatToFetch, version: ModVersion, specificPreviousVersion: ModVersion?) {
+    /** [minecraftVersions] are listed under Downloads in the Discord text. */
+    fun generateChangelog(
+        whatToFetch: WhatToFetch,
+        version: ModVersion,
+        specificPreviousVersion: ModVersion?,
+        minecraftVersions: List<String> = defaultMinecraftVersions,
+    ) {
         val relevantPrs = getRelevantPrs(whatToFetch, specificPreviousVersion)
         val sortedPrs = relevantPrs.sortedBy(whatToFetch.sort)
 
@@ -191,7 +200,7 @@ object SkyHanniChangelogBuilder {
         previousText.forEach { println(it) }
 
         for (type in TextOutputType.entries) {
-            getSpecificChangelog(allChanges, version, type)
+            getSpecificChangelog(allChanges, version, type, minecraftVersions)
         }
 
         summaryText.forEach { println(it) }
@@ -387,8 +396,13 @@ object SkyHanniChangelogBuilder {
     private const val END_DIFF = "```"
     private const val BORDER = "================================================================================="
 
-    private fun getSpecificChangelog(changes: List<CodeChange>, version: ModVersion, type: TextOutputType) {
-        val text = generateChangelogText(changes, version, type, false)
+    private fun getSpecificChangelog(
+        changes: List<CodeChange>,
+        version: ModVersion,
+        type: TextOutputType,
+        minecraftVersions: List<String>,
+    ) {
+        val text = generateChangelogText(changes, version, type, false, minecraftVersions)
 
         println("")
         println("Output type: $type")
@@ -408,6 +422,7 @@ object SkyHanniChangelogBuilder {
         version: ModVersion,
         type: TextOutputType,
         displaySplits: Boolean,
+        minecraftVersions: List<String> = defaultMinecraftVersions,
     ): List<String> {
 //        if (type == TextOutputType.DISCORD_PUBLIC) {
 //            return listOf("intentioinally skipped here")
@@ -466,7 +481,7 @@ object SkyHanniChangelogBuilder {
             val releaseLink = "$GITHUB_URL/releases/tag/$asTag"
             list.add("For more details, see the [full changelog](<$releaseLink>)")
             list.add("Downloads:")
-            for (minecraftVersion in listOf("26.2", "26.3")) {
+            for (minecraftVersion in minecraftVersions) {
                 val modrinthLink = "$MODRINTH_URL/versions?g=$minecraftVersion"
                 val githubLink = "$GITHUB_URL/releases/download/$asTag/SkyHanni-$asTag-mc$minecraftVersion.jar"
                 list.add("- Fabric $minecraftVersion: [Modrinth](<$modrinthLink>) | [GitHub]($githubLink)")
