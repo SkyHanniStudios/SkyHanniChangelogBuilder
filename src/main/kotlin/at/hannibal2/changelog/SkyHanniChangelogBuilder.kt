@@ -11,6 +11,7 @@ object SkyHanniChangelogBuilder {
 
     private const val GITHUB_API_URL = "https://api.github.com/repos/SkyHanniStudios/SkyHanni"
     private const val GITHUB_URL = "https://github.com/SkyHanniStudios/SkyHanni"
+    private const val MODRINTH_URL = "https://modrinth.com/mod/skyhanni"
     private val gson by lazy { GsonBuilder().setPrettyPrinting().create() }
 
     private val categoryPattern = "## Changelog (?<category>.+)".toPattern()
@@ -465,12 +466,11 @@ object SkyHanniChangelogBuilder {
             val releaseLink = "$GITHUB_URL/releases/tag/$asTag"
             list.add("For more details, see the [full changelog](<$releaseLink>)")
             list.add("Downloads:")
-            val fabric262Link =
-                "$GITHUB_URL/releases/download/$asTag/SkyHanni-$asTag-mc26.2.jar"
-            list.add("- [Fabric 26.2]($fabric262Link)")
-            val fabric263Link =
-                "$GITHUB_URL/releases/download/$asTag/SkyHanni-$asTag-mc26.3.jar"
-            list.add("- [Fabric 26.3]($fabric263Link)")
+            for (minecraftVersion in listOf("26.2", "26.3")) {
+                val modrinthLink = "$MODRINTH_URL/versions?g=$minecraftVersion"
+                val githubLink = "$GITHUB_URL/releases/download/$asTag/SkyHanni-$asTag-mc$minecraftVersion.jar"
+                list.add("- Fabric $minecraftVersion: [Modrinth](<$modrinthLink>) | [GitHub]($githubLink)")
+            }
         }
 
         return list
@@ -553,7 +553,6 @@ fun main() {
 
     var whatToFetch = WhatToFetch.ALREADY_MERGED
 
-    @Suppress("KotlinConstantConditions")
     if (specificPreviousVersion != null) {
         whatToFetch = WhatToFetch.ALREADY_MERGED
         version = specificPreviousVersion
