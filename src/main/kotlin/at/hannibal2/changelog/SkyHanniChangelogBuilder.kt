@@ -476,19 +476,21 @@ object SkyHanniChangelogBuilder {
             if (showWhereToSplit && list.charactersSinceSplit() > 1750) {
                 list.add(Utils.LIST_SPLIT_TEXT)
             }
-
-            val asTag = version.asTag
-            val releaseLink = "$GITHUB_URL/releases/tag/$asTag"
-            list.add("For more details, see the [full changelog](<$releaseLink>)")
-            list.add("Downloads:")
-            for (minecraftVersion in minecraftVersions) {
-                val modrinthLink = "$MODRINTH_URL/versions?g=$minecraftVersion"
-                val githubLink = "$GITHUB_URL/releases/download/$asTag/SkyHanni-$asTag-mc$minecraftVersion.jar"
-                list.add("- Fabric $minecraftVersion: [Modrinth](<$modrinthLink>) | [GitHub]($githubLink)")
-            }
+            list.addDownloadLinks(version.asTag, minecraftVersions)
         }
 
         return list
+    }
+
+    private fun MutableList<String>.addDownloadLinks(tag: String, minecraftVersions: List<String>) {
+        val releaseLink = "$GITHUB_URL/releases/tag/$tag"
+        add("For more details, see the [full changelog](<$releaseLink>)")
+        add("Downloads:")
+        for (minecraftVersion in minecraftVersions) {
+            val modrinthLink = "$MODRINTH_URL/versions?g=$minecraftVersion"
+            val githubLink = "$GITHUB_URL/releases/download/$tag/SkyHanni-$tag-mc$minecraftVersion.jar"
+            add("- Fabric $minecraftVersion: [Modrinth](<$modrinthLink>) | [GitHub]($githubLink)")
+        }
     }
 
     private fun String.stripLink() = replace(Regex("""\[([^\]]+)]\([^)]+\)"""), "$1")
