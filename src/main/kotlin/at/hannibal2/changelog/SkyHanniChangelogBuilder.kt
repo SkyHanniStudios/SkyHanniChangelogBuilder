@@ -427,9 +427,9 @@ object SkyHanniChangelogBuilder {
 //        if (type == TextOutputType.DISCORD_PUBLIC) {
 //            return listOf("intentioinally skipped here")
 //        }
-        if (type == TextOutputType.DISCORD_INTERNAL) {
-            return listOf("intentioinally skipped here")
-        }
+//        if (type == TextOutputType.DISCORD_INTERNAL) {
+//            return listOf("intentioinally skipped here")
+//        }
         val list = mutableListOf<String>()
         val showWhereToSplit = displaySplits && type != TextOutputType.GITHUB
         val startDiff = if (type == TextOutputType.DISCORD_PUBLIC) START_DIFF else null
@@ -553,7 +553,7 @@ class PullRequestNameError(val message: String)
 
 fun main() {
     // stable, beta, bugfix
-    var version = ModVersion(9, 8, 0)
+    var version = ModVersion(9, 11, 0)
 
     /**
      * If you want to generate a changelog for a specific previous version,
@@ -565,8 +565,8 @@ fun main() {
      *
      * Does not work with legacy versions (0.x)
      */
-//    val specificPreviousVersion: ModVersion? = null
-    val specificPreviousVersion: ModVersion? = ModVersion(9, 8, 0)
+    val specificPreviousVersion: ModVersion? = null
+//    val specificPreviousVersion: ModVersion? = ModVersion(9, 8, 0)
 
     var whatToFetch = WhatToFetch.ALREADY_MERGED
 
